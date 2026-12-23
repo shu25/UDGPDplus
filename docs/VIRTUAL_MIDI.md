@@ -84,3 +84,12 @@ Midi2 APIで仮想デバイスを作成し、失敗時は現行方式へフォ�
   （ドライバ導入済みWindowsでの確認が必要）
 - Windows MIDI Services環境でteVirtualMIDIポートが従来どおり見えるか
   （新スタックでloopMIDI系ポートが不安定になる報告がある）
+
+## 追記（2026-12-23）: 自作ドライバと経路選択
+
+「ドライバーも作っちゃえ」を受けて、自作PortCls MIDI miniport
+（実験コード `driver/`）とWindows MIDI Services Basic Loopback
+ヘルパー（`src/UdgpdLoopbackHelper/`）を実装し、本体は
+既存 `UDGPD` 出力 → ループバックヘルパー → teVirtualMIDI →
+手動選択の順でフォールバックするようになった。方式比較・署名の
+現実・検証状況は [DRIVER.md](DRIVER.md) に集約した。

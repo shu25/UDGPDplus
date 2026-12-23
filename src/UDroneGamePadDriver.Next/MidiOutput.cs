@@ -12,9 +12,30 @@ internal sealed class MidiOutput : IDisposable
 
 	private readonly VirtualMidiPort virtualPort = new VirtualMidiPort();
 
+	private readonly LoopbackHelper loopbackHelper = new LoopbackHelper();
+
+	// Which virtual route OpenVirtualPort ended up using. The routes are
+	// tried in this order; see docs/DRIVER.md for the rationale.
+	public enum VirtualRoute
+	{
+		None,
+		// A WinMM output already named UDGPD exists (our own kernel
+		// driver, a saved Windows MIDI Services loopback, or a loopMIDI
+		// port the user made). Sending to it is enough; its input side
+		// is what VRChat opens.
+		ExistingWinMmOutput,
+		// UdgpdLoopbackHelper.exe created a Windows MIDI Services basic
+		// loopback endpoint; we send to it through WinMM.
+		LoopbackHelper,
+		// teVirtualMIDI driver port owned by this process.
+		TeVirtualMidi,
+	}
+
+	public VirtualRoute Route { get; private set; } = VirtualRoute.None;
+
 	public bool IsOpen => handle != IntPtr.Zero || virtualPort.IsCreated;
 
-	public bool IsVirtualPortCreated => virtualPort.IsCreated;
+	public bool IsVirtualPortCreated => Route != VirtualRoute.None && IsOpen;
 
 	public static List<MidiDeviceInfo> ListDevices()
 	{
@@ -31,21 +52,88 @@ internal sealed class MidiOutput : IDisposable
 		return list;
 	}
 
-	// Creates the built-in virtual port (named UDGPD) and routes output to
-	// it. Returns false when the teVirtualMIDI driver is not installed;
-	// the caller then falls back to a manually selected device.
+	// Routes output to the virtual port named UDGPD, trying in order:
+	// an existing WinMM output with that name (own kernel driver / saved
+	// loopback / loopMIDI port), the Windows MIDI Services loopback
+	// helper, and finally a teVirtualMIDI port owned by this process.
+	// Returns false when none is available; the caller then falls back
+	// to a manually selected device.
 	public bool OpenVirtualPort()
 	{
-		// Keep an already-created port alive across device rescans so a
-		// VRChat client that has it open does not lose the device.
+		// Keep an already-open virtual route alive across device rescans
+		// so a VRChat client that has the port open does not lose it.
+		if (Route != VirtualRoute.None && IsOpen)
+		{
+			deviceId = VirtualMidiPort.VirtualDeviceId;
+			return true;
+		}
+
+		CloseWinMmHandle();
+		deviceId = VirtualMidiPort.VirtualDeviceId;
+
+		// 1. Existing output named UDGPD.
+		if (TryOpenNamedOutput(VirtualMidiPort.DefaultPortName))
+		{
+			Route = VirtualRoute.ExistingWinMmOutput;
+			return true;
+		}
+
+		// 2. Windows MIDI Services basic loopback via the helper process.
+		if (loopbackHelper.TryEnsureStarted(VirtualMidiPort.DefaultPortName)
+			&& WaitForNamedOutput(VirtualMidiPort.DefaultPortName, timeoutMs: 3000))
+		{
+			Route = VirtualRoute.LoopbackHelper;
+			return true;
+		}
+
+		// 3. teVirtualMIDI port owned by this process.
+		if (virtualPort.TryCreate())
+		{
+			Route = VirtualRoute.TeVirtualMidi;
+			return true;
+		}
+
+		Route = VirtualRoute.None;
+		return false;
+	}
+
+	private bool TryOpenNamedOutput(string name)
+	{
+		foreach (MidiDeviceInfo device in ListDevices())
+		{
+			if (string.Equals(device.Name, name, StringComparison.OrdinalIgnoreCase)
+				&& NativeMethods.midiOutOpen(out handle, device.Id, IntPtr.Zero, IntPtr.Zero, 0) == 0)
+			{
+				return true;
+			}
+			handle = IntPtr.Zero;
+		}
+		return false;
+	}
+
+	private bool WaitForNamedOutput(string name, int timeoutMs)
+	{
+		int waited = 0;
+		while (waited <= timeoutMs)
+		{
+			if (TryOpenNamedOutput(name))
+			{
+				return true;
+			}
+			System.Threading.Thread.Sleep(100);
+			waited += 100;
+		}
+		return false;
+	}
+
+	private void CloseWinMmHandle()
+	{
 		if (handle != IntPtr.Zero)
 		{
 			NativeMethods.midiOutReset(handle);
 			NativeMethods.midiOutClose(handle);
 			handle = IntPtr.Zero;
 		}
-		deviceId = VirtualMidiPort.VirtualDeviceId;
-		return virtualPort.TryCreate();
 	}
 
 	public void Open(int newDeviceId)
@@ -124,13 +212,10 @@ internal sealed class MidiOutput : IDisposable
 
 	public void Close()
 	{
+		Route = VirtualRoute.None;
 		virtualPort.Close();
-		if (handle != IntPtr.Zero)
-		{
-			NativeMethods.midiOutReset(handle);
-			NativeMethods.midiOutClose(handle);
-			handle = IntPtr.Zero;
-		}
+		CloseWinMmHandle();
+		loopbackHelper.Stop();
 	}
 
 	public void Dispose()

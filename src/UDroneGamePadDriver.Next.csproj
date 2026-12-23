@@ -16,6 +16,9 @@
   <ItemGroup />
   <ItemGroup>
     <Compile Remove="ApplicationConfiguration.cs" />
+    <!-- Separate executable with its own project; not part of the main app. -->
+    <Compile Remove="UdgpdLoopbackHelper\**\*.cs" />
+    <None Remove="UdgpdLoopbackHelper\**\*" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Vortice.DirectInput" Version="3.8.3" />

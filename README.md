@@ -2,7 +2,7 @@
 
 プロポ・ゲームパッドの入力をMIDIへ変換し、VRChatのUDroneへ送るWindows用アプリです。
 
-**起動ファイルは `UDGPD＋.exe`。** Windows x64向けの単体exeで、.NETの追加インストールやソースコードの同梱は不要です。MIDIの受け渡しには仮想MIDIポートを使います。仮想ポート用ドライバ（loopMIDIインストーラに付属）が入っていれば、UDGPD＋が起動時に内蔵ポート `UDGPD` を自動作成するので、loopMIDIアプリを起動したりポートを手で作ったりする必要はありません。ドライバの同梱可否と設計の詳細は [docs/VIRTUAL_MIDI.md](docs/VIRTUAL_MIDI.md) を参照してください。
+**起動ファイルは `UDGPD＋.exe`。** Windows x64向けの単体exeで、.NETの追加インストールやソースコードの同梱は不要です。MIDIの受け渡しには仮想MIDIポートを使います。仮想ポート用ドライバ（loopMIDIインストーラに付属）が入っていれば、UDGPD＋が起動時に内蔵ポート `UDGPD` を自動作成するので、loopMIDIアプリを起動したりポートを手で作ったりする必要はありません。ドライバの同梱可否と設計の詳細は [docs/VIRTUAL_MIDI.md](docs/VIRTUAL_MIDI.md)、自作ドライバ（実験）とWindows MIDI Servicesループバック対応は [docs/DRIVER.md](docs/DRIVER.md) を参照してください。
 
 Unityでワールドを編集する場合は [UDrone / Unity側の受信設定](README_UDroneUnity.md) も参照してください。
 

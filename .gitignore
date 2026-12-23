@@ -22,3 +22,10 @@ save.json
 *.suo
 Thumbs.db
 Desktop.ini
+
+# Driver build output (never commit binaries)
+*.sys
+*.cat
+x64/
+driver/packages/
+src/UdgpdLoopbackHelper/packages/
