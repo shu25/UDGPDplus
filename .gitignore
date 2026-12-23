@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+release/
+*.exe
+*.pdb
+*.zip
+
+# Local tooling / recovered artifacts (not source)
+.tools/
+extracted/
+recovered/bin/
+recovered/obj/
+
+# User settings
+settings.json
+save.json
+
+# IDE / OS
+.vs/
+*.user
+*.suo
+Thumbs.db
+Desktop.ini

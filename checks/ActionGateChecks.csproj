@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../recovered/UDroneGamePadDriver.Next/ActionInputGate.cs" Link="ActionInputGate.cs" />
+    <Compile Include="../recovered/UDroneGamePadDriver.Next/ResetPulsePolicy.cs" Link="ResetPulsePolicy.cs" />
+		<Compile Include="../recovered/UDroneGamePadDriver.Next/AxisIdlePolicy.cs" Link="AxisIdlePolicy.cs" />
+    <Compile Include="../recovered/UDroneGamePadDriver.Next/ButtonAction.cs" Link="ButtonAction.cs" />
+  </ItemGroup>
+</Project>
