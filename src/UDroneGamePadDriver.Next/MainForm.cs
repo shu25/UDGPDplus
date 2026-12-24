@@ -322,14 +322,7 @@ public sealed class MainForm : Form
 			{
 				settings.MidiDeviceId = midiDeviceInfo.Id;
 				ReleaseActions();
-				if (midiDeviceInfo.Id == VirtualMidiPort.VirtualDeviceId)
-				{
-					midi.OpenVirtualPort();
-				}
-				else
-				{
-					midi.Open(midiDeviceInfo.Id);
-				}
+				midi.Open(midiDeviceInfo.Id);
 			}
 		};
 		deviceCombo.SelectedIndexChanged += delegate
@@ -1520,39 +1513,43 @@ public sealed class MainForm : Form
 
 	private void RefreshMidiDevices()
 	{
+		// UDGPD+ sends to an existing MIDI output that the user selects.
+		// The intended target is a loopback port created beforehand with
+		// loopMIDI (named UDGPD by default); VRChat opens the same port
+		// as an input with --midi=UDGPD. See docs/CONNECTION.md.
 		List<MidiDeviceInfo> list = MidiOutput.ListDevices();
-		// Built-in virtual port: when the teVirtualMIDI driver is installed,
-		// UDGPD+ creates its own "UDGPD" port so loopMIDI does not need to
-		// be running or configured. VRChat opens it with --midi=UDGPD.
-		bool virtualAvailable = settings.AutoCreateVirtualMidiPort && midi.OpenVirtualPort();
-		if (virtualAvailable)
-		{
-			list.Insert(0, new MidiDeviceInfo(VirtualMidiPort.VirtualDeviceId, VirtualMidiPort.DefaultPortName + " (" + T("VirtualPort") + ")"));
-		}
 		midiCombo.Items.Clear();
 		foreach (MidiDeviceInfo item in list)
 		{
 			midiCombo.Items.Add(item);
 		}
-		midiCombo.SelectedItem = list.FirstOrDefault((MidiDeviceInfo d) => d.Id == settings.MidiDeviceId);
-		if (midiCombo.SelectedItem == null && midiCombo.Items.Count > 0)
+
+		// Selection order: the previously saved device, then a single
+		// output named UDGPD. If several outputs share that name they
+		// cannot be told apart, so nothing is auto-selected and the
+		// user picks manually (VRChat's partial name match could
+		// otherwise open a different port than the one we send to).
+		MidiDeviceInfo selected = list.FirstOrDefault((MidiDeviceInfo d) => d.Id == settings.MidiDeviceId);
+		if (selected == null)
 		{
-			midiCombo.SelectedIndex = 0;
+			List<MidiDeviceInfo> named = list
+				.Where((MidiDeviceInfo d) => string.Equals(d.Name, MidiOutput.DefaultPortName, StringComparison.OrdinalIgnoreCase))
+				.ToList();
+			if (named.Count == 1)
+			{
+				selected = named[0];
+			}
+			else if (named.Count == 0 && list.Count > 0)
+			{
+				selected = list[0];
+			}
 		}
-		if (midiCombo.SelectedItem is MidiDeviceInfo midiDeviceInfo)
+
+		midiCombo.SelectedItem = selected;
+		if (selected != null)
 		{
-			if (midiDeviceInfo.Id == VirtualMidiPort.VirtualDeviceId)
-			{
-				// Already created above; keep it open.
-				if (!midi.IsVirtualPortCreated)
-				{
-					midi.OpenVirtualPort();
-				}
-			}
-			else
-			{
-				midi.Open(midiDeviceInfo.Id);
-			}
+			settings.MidiDeviceId = selected.Id;
+			midi.Open(selected.Id);
 			return;
 		}
 		ReleaseActions();

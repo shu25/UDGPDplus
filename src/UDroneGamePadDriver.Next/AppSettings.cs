@@ -20,11 +20,6 @@ internal sealed class AppSettings
 
 	public bool MidiOutputEnabled { get; set; } = true;
 
-	// Create the built-in virtual MIDI port (UDGPD) at startup so loopMIDI
-	// does not need to be running. Requires the teVirtualMIDI driver to be
-	// installed once; see docs/VIRTUAL_MIDI.md.
-	public bool AutoCreateVirtualMidiPort { get; set; } = true;
-
 	public bool SendVrcHeartbeat { get; set; }
 
 	public string ModePreset { get; set; } = "mode2";

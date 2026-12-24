@@ -22,8 +22,8 @@ internal static class Texts
 			["RangeMin"] = "最小%", ["RangeMax"] = "最大%", ["Active"] = "反応", ["Note"] = "Note", ["Momentary"] = "押している間",
 			["DeadZone"] = "デッドゾーン", ["Smoothing"] = "平滑化", ["StatusReady"] = "準備完了", ["StatusSaved"] = "設定を保存しました",
 			["StatusMidiOff"] = "MIDI 出力 OFF", ["StatusNoInput"] = "入力デバイス未接続",
-			["StatusNoMidi"] = "MIDI 出力なし。仮想ポート用ドライバ（loopMIDI付属）導入後は内蔵ポートが自動作成されます", ["Preview"] = "送信", ["Raw"] = "Raw",
-			["Normalized"] = "正規化", ["MidiEnabled"] = "MIDI ON", ["VirtualPort"] = "内蔵仮想ポート", ["Heartbeat"] = "VRC HB",
+			["StatusNoMidi"] = "MIDI 出力なし。loopMIDI 等の仮想ポートを選んでください", ["Preview"] = "送信", ["Raw"] = "Raw",
+			["Normalized"] = "正規化", ["MidiEnabled"] = "MIDI ON", ["Heartbeat"] = "VRC HB",
 			["SleepAxisOutput"] = "待機中は軸MIDI送信を休止", ["IdleDelay"] = "スリープ待機", ["Seconds"] = "秒", ["IdleThreshold"] = "ノイズしきい値", ["StatusAxisSleeping"] = "軸MIDI送信 スリープ中"
 			,["DeveloperMode"] = "開発者モード", ["CloseDeveloperMode"] = "開発者モード終了",
 			["DeveloperHint"] = "任意のボタン・軸をMIDIへ直接送信します。AxisValueは軸の連続値、AxisRangeは指定範囲のON/OFFです。",
@@ -53,8 +53,8 @@ internal static class Texts
 			["RangeMin"] = "Min%", ["RangeMax"] = "Max%", ["Active"] = "Active", ["Note"] = "Note", ["Momentary"] = "Momentary",
 			["DeadZone"] = "Dead Zone", ["Smoothing"] = "Smoothing", ["StatusReady"] = "Ready", ["StatusSaved"] = "Settings saved",
 			["StatusMidiOff"] = "MIDI output OFF", ["StatusNoInput"] = "No input device connected",
-			["StatusNoMidi"] = "No MIDI output. Install the virtual-port driver (bundled with loopMIDI) for the built-in port", ["Preview"] = "Output", ["Raw"] = "Raw",
-			["Normalized"] = "Normalized", ["MidiEnabled"] = "MIDI ON", ["VirtualPort"] = "built-in virtual port", ["Heartbeat"] = "VRC HB",
+			["StatusNoMidi"] = "No MIDI output selected. Pick a virtual port such as loopMIDI", ["Preview"] = "Output", ["Raw"] = "Raw",
+			["Normalized"] = "Normalized", ["MidiEnabled"] = "MIDI ON", ["Heartbeat"] = "VRC HB",
 			["SleepAxisOutput"] = "Pause axis MIDI while idle", ["IdleDelay"] = "Sleep delay", ["Seconds"] = "sec", ["IdleThreshold"] = "Noise threshold", ["StatusAxisSleeping"] = "Axis MIDI sleeping"
 			,["DeveloperMode"] = "Developer Mode", ["CloseDeveloperMode"] = "Close Developer Mode",
 			["DeveloperHint"] = "Route any button or axis directly to MIDI. AxisValue sends continuous values; AxisRange sends on/off.",

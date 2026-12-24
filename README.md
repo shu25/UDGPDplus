@@ -1,10 +1,26 @@
 # UDGPD＋ — 説明と使い方
 
-プロポ・ゲームパッドの入力をMIDIへ変換し、VRChatのUDroneへ送るWindows用アプリです。
+プロポ（RC送信機）・ゲームパッドの入力をMIDIへ変換し、VRChatのUDroneへ送るWindows用アプリです。プロポのスティックとスイッチで、VRChat内のドローンを実機感覚で操縦できます。
 
-**起動ファイルは `UDGPD＋.exe`。** Windows x64向けの単体exeで、.NETの追加インストールやソースコードの同梱は不要です。MIDIの受け渡しには仮想MIDIポートを使います。仮想ポート用ドライバ（loopMIDIインストーラに付属）が入っていれば、UDGPD＋が起動時に内蔵ポート `UDGPD` を自動作成するので、loopMIDIアプリを起動したりポートを手で作ったりする必要はありません。ドライバの同梱可否と設計の詳細は [docs/VIRTUAL_MIDI.md](docs/VIRTUAL_MIDI.md)、自作ドライバ（実験）とWindows MIDI Servicesループバック対応は [docs/DRIVER.md](docs/DRIVER.md) を参照してください。
+**起動ファイルは `UDGPD＋.exe`。** Windows x64向けの単体exeで、.NETの追加インストールは不要です。MIDIの受け渡しには別途[loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html)などの仮想MIDIポートが必要です（UDGPD＋自体は仮想ポートを作成しません）。
 
-Unityでワールドを編集する場合は [UDrone / Unity側の受信設定](README_UDroneUnity.md) も参照してください。
+- 対応入力: DirectInput（最大8軸）/ WinMM（最大6軸）/ XInput（6軸）。USBジョイスティックとして認識されるプロポ、ゲームパッド等
+- 送信内容: 操縦4軸（Yaw / Throttle / Roll / Pitch、約10ms周期）＋ボタン6機能（リセット、タイムアタックリセット、フリップ、ファイヤー、カスタム1・2）
+- 軸割り当て・反転・デッドゾーン・平滑化・キャリブレーション、ボタン/軸スイッチの自動検出割り当てに対応
+
+接続手順の詳細とトラブルシューティングは [docs/CONNECTION.md](docs/CONNECTION.md)、Unityでワールドを編集する場合は [UDrone / Unity側の受信設定](README_UDroneUnity.md) も参照してください。
+
+## 動作環境・必要なもの
+
+| 項目 | 内容 |
+| --- | --- |
+| OS | Windows 10 / 11（x64） |
+| 本体 | `UDGPD＋.exe`（単体exe、.NET追加インストール不要） |
+| 仮想MIDIポート | [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html)等で作成したポート（名前は `UDGPD` 推奨） |
+| 入力デバイス | USBジョイスティック／ゲームパッドとして認識されるプロポ等 |
+| 受信側 | VRChat（起動オプション `--midi=UDGPD`）＋ UDrone対応ワールド |
+
+v1.0.0のexeは作者のPCで実機稼働確認済みのビルドです。仮想MIDIドライバーの自作・ポート自動作成は検討しましたが、署名と配布の壁が大きいため保留とし、loopMIDI前提の方式を正式版としています。
 
 ## 1. 初回の接続
 
@@ -34,6 +50,10 @@ Unityでワールドを編集する場合は [UDrone / Unity側の受信設定](
 「入力 / 軸設定」の「待機中は軸MIDI送信を休止」をONにすると、全軸の変化が設定した待機時間だけノイズしきい値以内だった場合に4本の飛行軸MIDI送信を休止します。「スリープ待機」は0.1～60.0秒（0.1秒刻み）で変更でき、初期値は1.0秒です。いずれかの軸がしきい値を超えて動くと、次の入力更新（通常約15ms以内）で即時復帰します。ボタン入力、画面表示、入力機器の監視は休止中も継続します。初期ノイズしきい値は1%です。
 
 別のポート名を使用する場合は、アプリの出力先とVRChatの起動オプションを同じポートに合わせます。複数ポートがある場合は識別しやすい固有名にしてください。
+
+**起動順序が重要です。** VRChatは起動時にMIDI入力デバイスを開くため、loopMIDIでポートを作成し、UDGPD＋で出力先を選んだ状態にしてからVRChatを起動してください。VRChat起動後にポートを作っても認識されません。その場合はVRChatを再起動してください。
+
+**ポート名の部分一致に注意してください。** VRChatの `--midi=<名前>` は部分一致・大文字小文字を区別しない照合です。`UDGPD` のほかに `UDGPD Test` のような似た名前のポートがあると、意図しないポートが開かれる可能性があります。使うポート以外はloopMIDI側で削除するか、名前が重ならないようにしてください。同名ポートが複数ある場合、UDGPD＋は誤接続を避けるため自動選択せず、手動選択を求めます。
 
 入力モードは[UDrone公式手順](https://kurotori4423.github.io/udrone-doc/docs/forPilot/useController/)、ポート指定は[VRChat公式説明](https://creators.vrchat.com/worlds/udon/midi/realtime-midi/)に基づきます。ワールドの改変やバージョンによって表記は異なることがあります。
 
@@ -168,10 +188,34 @@ Raw表示でスイッチを動かすと変わる軸番号を確認します。�
 | 入力デバイスがない | USB接続・プロポのUSBモードを確認し「更新」 |
 | 軸が動かない／違う軸が動く | Raw表示で番号を確認して割り当て直す |
 | スイッチでB表示が変わらない | 軸として認識されていないかRaw表示を確認 |
-| MIDI出力がない | loopMIDIのポートを作成してから「更新」 |
-| アプリでは反応するがUDroneが動かない | MIDI ON、ポート、VRChat起動オプション、UDroneのMIDIモードを確認 |
+| MIDI出力がない／`UDGPD` が一覧にない | loopMIDIが起動していてポート `UDGPD` が作成済みか確認してから「更新」。loopMIDIを閉じるとポートも消えます |
+| MIDI出力が自動で選ばれない | 同名ポートが複数あると誤接続防止のため自動選択しません。loopMIDI側で重複を解消するか、手動で選んでください |
+| アプリでは反応するがUDroneが動かない | MIDI ON、出力先ポート、VRChat起動オプション `--midi=UDGPD`、UDroneのControl TypeがMIDIかを確認 |
+| VRChatがポートを認識しない | 起動順序を確認。loopMIDI→UDGPD＋→VRChatの順で起動し直してください。VRChatは起動後に作られたポートを開きません |
+| 似た名前のポートに送られている気がする | `--midi=` は部分一致です。`UDGPD Test` 等の似た名前のポートを削除するか改名してください |
 | ポート名変更後に受信しない | 起動オプションを更新し、loopMIDIを先に起動してVRChatを再起動 |
 | ファイヤー・カスタムだけ動かない | 受信側のチャンネル・Note・処理を確認。受信側READMEを参照 |
 | 設定が戻る | 同じWindowsユーザーか、保存ファイルが存在するか確認。読み取れない場合は初期設定で起動 |
 
-実装仕様・旧版の調査結果・ログ抜粋は [参考資料.txt](参考資料.txt) にまとめています。保守用の復元ソースは `recovered` フォルダーにあります。
+詳しい切り分け手順は [docs/CONNECTION.md](docs/CONNECTION.md) を参照してください。
+
+## 7. ソースからビルドする
+
+.NET 8 SDKが必要です（Windows上でのビルドを想定）。
+
+```powershell
+dotnet build src/UDroneGamePadDriver.Next.csproj -c Release
+```
+
+単体exe（self-contained、win-x64）を作る場合:
+
+```powershell
+dotnet publish src/UDroneGamePadDriver.Next.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+```
+
+## 8. 既知の制限・ステータス
+
+- 仮想MIDIポートは自動作成しません。loopMIDI等での事前作成が前提です。自作ドライバー／Windows MIDI Servicesによる自動作成は、署名・配布条件の壁のため保留中です。
+- ファイヤー・カスタム等の機能は、受信側ワールドに対応処理がある場合のみ動作します。
+- 操縦軸は4軸固定です（Aux軸の送信はありません）。
+- v1.0.0は作者環境で稼働確認済みですが、入力デバイスやワールドの組み合わせによっては軸番号・割り当ての調整が必要です。
